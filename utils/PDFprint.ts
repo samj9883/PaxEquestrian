@@ -10,6 +10,8 @@ export const generateInvoicePDF = (order: Order, client: Client) => {
   };
 
   const today = new Date().toLocaleDateString();
+  const invoiceNumber = order.invoiceNumber ? order.invoiceNumber.toString() : '';
+  const clientEmailHtml = client.email ? `<div>${client.email}</div>` : '';
 
   const logoUrl =
     'https://firebasestorage.googleapis.com/v0/b/paxequestrian-e455d.firebasestorage.app/o/Group%2018.png?alt=media&token=570bca31-ec66-4b67-a130-d31a5797e595';
@@ -69,7 +71,7 @@ export const generateInvoicePDF = (order: Order, client: Client) => {
         }
   
         .header-right img {
-          height: 180px;
+          height: 108px;
         }
   
         .address-row {
@@ -81,14 +83,14 @@ export const generateInvoicePDF = (order: Order, client: Client) => {
   
         .address {
           flex: 1;
-          font-size: 18px;
+          font-size: 11px;
           line-height: 1.6;
         }
 
         .address strong.client-name {
             color: #000;
             font-weight: 600;
-            font-size: 19px;
+            font-size: 11px;
             }
 
   
@@ -103,7 +105,7 @@ export const generateInvoicePDF = (order: Order, client: Client) => {
         .address strong {
           color: #D4AF37;
           font-weight: 600;
-          font-size: 19px;
+          font-size: 11px;
         }
   
         .job-section {
@@ -150,6 +152,7 @@ export const generateInvoicePDF = (order: Order, client: Client) => {
       <div class="header">
         <div class="header-left">
           <h1>INVOICE</h1>
+          ${invoiceNumber ? `<div class="date">Invoice No. ${invoiceNumber}</div>` : ''}
           <div class="date">${today}</div>
         </div>
         <div class="header-right">
@@ -162,6 +165,7 @@ export const generateInvoicePDF = (order: Order, client: Client) => {
           <div><strong>To:</strong></div>
           <div><strong class="client-name">${client.name}</strong></div>
           <div>${client.address ? client.address.replace(/, */g, ',<br/>') : 'Address not provided'}</div>
+          ${clientEmailHtml}
           <div>${client.phone ?? 'Phone not provided'}</div>
         </div>
         <div class="address">

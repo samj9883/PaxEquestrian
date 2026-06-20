@@ -32,6 +32,8 @@ type Props = {
   setEditedJobTitle: (value: string) => void;
   editedDescription: string;
   setEditedDescription: (value: string) => void;
+  editedInvoiceNumber: string;
+  setEditedInvoiceNumber: (value: string) => void;
   editedDeadline: string;
   setEditedDeadline: (value: string) => void;
   editedEstimatedHours: string;
@@ -61,6 +63,8 @@ export const OrderDetailsModal: React.FC<Props> = ({
   setEditedJobTitle,
   editedDescription,
   setEditedDescription,
+  editedInvoiceNumber,
+  setEditedInvoiceNumber,
   editedDeadline,
   setEditedDeadline,
   editedEstimatedHours,
@@ -87,6 +91,7 @@ export const OrderDetailsModal: React.FC<Props> = ({
   useEffect(() => {
   if (selectedOrder) {
     setEditedDescription(selectedOrder.description || '');
+    setEditedInvoiceNumber(selectedOrder.invoiceNumber?.toString() || '');
     setEditedEstimatedHours(
       selectedOrder.estimatedHours != null
         ? selectedOrder.estimatedHours.toString()
@@ -126,6 +131,13 @@ export const OrderDetailsModal: React.FC<Props> = ({
             onChangeText={setEditedDescription}
             multiline
             numberOfLines={3}
+          />
+
+          <Input
+            label="Invoice Number"
+            value={editedInvoiceNumber}
+            onChangeText={(value) => setEditedInvoiceNumber(value.replace(/[^0-9]/g, ''))}
+            keyboardType="numeric"
           />
 
           <View style={{ marginBottom: 16 }}>

@@ -32,6 +32,7 @@ export default function OrdersScreen() {
   const [editedDeadline, setEditedDeadline] = useState('');
   const [editedEstimatedHours, setEditedEstimatedHours] = useState('');
   const [editedDescription, setEditedDescription] = useState('');
+  const [editedInvoiceNumber, setEditedInvoiceNumber] = useState('');
 
   const [editedCost, setEditedCost] = useState('');
   const [editedClientPrice, setEditedClientPrice] = useState('');
@@ -57,6 +58,7 @@ export default function OrdersScreen() {
     setEditedClientName(order.clientName);
     setEditedJobTitle(order.jobTitle);
     setEditedDescription(order.description || '');
+    setEditedInvoiceNumber(order.invoiceNumber?.toString() || '');
     setEditedDeadline(order.deadline ? order.deadline.toISOString().split('T')[0] : '');
     setEditedEstimatedHours(order.estimatedHours.toString());
     setEditedCost(order.internalCost?.toString() || '');         
@@ -71,6 +73,7 @@ export default function OrdersScreen() {
     try {
       await updateOrder(selectedOrder.id, {
         clientName: editedClientName,
+        invoiceNumber: parseInt(editedInvoiceNumber, 10) || undefined,
         jobTitle: editedJobTitle,
         description: editedDescription,
         deadline: editedDeadline ? new Date(editedDeadline) : undefined,
@@ -207,6 +210,8 @@ export default function OrdersScreen() {
         setEditedJobTitle={setEditedJobTitle}
         editedDescription={editedDescription}
         setEditedDescription={setEditedDescription}
+        editedInvoiceNumber={editedInvoiceNumber}
+        setEditedInvoiceNumber={setEditedInvoiceNumber}
         editedDeadline={editedDeadline}
         setEditedDeadline={setEditedDeadline}
         editedEstimatedHours={editedEstimatedHours}

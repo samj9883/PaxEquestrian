@@ -65,6 +65,7 @@ const ClientDetailsModal: React.FC<Props> = ({
   const [editedDescription, setEditedDescription] = useState('');
   const [editedDeadline, setEditedDeadline] = useState('');
   const [editedEstimatedHours, setEditedEstimatedHours] = useState('');
+  const [editedInvoiceNumber, setEditedInvoiceNumber] = useState('');
   const [editedCost, setEditedCost] = useState('');
   const [editedClientPrice, setEditedClientPrice] = useState('');
 
@@ -85,7 +86,7 @@ const ClientDetailsModal: React.FC<Props> = ({
     try {
       await updateClient(client.id, {
         name: editedClient.name,
-        email: editedClient.email,
+        email: editedClient.email || undefined,
         phone: editedClient.phone,
         address: editedClient.address,
         notes: editedClient.notes,
@@ -106,6 +107,7 @@ const ClientDetailsModal: React.FC<Props> = ({
     try {
       await updateOrder(selectedOrder.id, {
         jobTitle: editedJobTitle,
+        invoiceNumber: parseInt(editedInvoiceNumber, 10) || undefined,
         description: editedDescription,
         deadline: editedDeadline ? new Date(editedDeadline) : undefined,
         estimatedHours: parseFloat(editedEstimatedHours) || 0,
@@ -215,6 +217,7 @@ const ClientDetailsModal: React.FC<Props> = ({
           setSelectedOrder(order);
           setOrderNotes(order.notes || []);
           setEditedJobTitle(order.jobTitle);
+          setEditedInvoiceNumber(order.invoiceNumber?.toString() || '');
           setEditedDescription(order.description || '');
           setEditedDeadline(order.deadline ? order.deadline.toISOString().split('T')[0] : '');
           setEditedEstimatedHours(order.estimatedHours?.toString() || '');
@@ -324,6 +327,8 @@ const ClientDetailsModal: React.FC<Props> = ({
           setDeadline={setEditedDeadline}
           estimatedHours={editedEstimatedHours}
           setEstimatedHours={setEditedEstimatedHours}
+          invoiceNumber={editedInvoiceNumber}
+          setInvoiceNumber={setEditedInvoiceNumber}
           internalCost={editedCost}
           setInternalCost={setEditedCost}
           clientPrice={editedClientPrice}

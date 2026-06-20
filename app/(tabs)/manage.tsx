@@ -1,5 +1,5 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     ActivityIndicator,
     Platform,
@@ -20,15 +20,18 @@ import { generateOrderNumber } from '../../utils/completionCalculator';
 
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono&display=swap" />
 
+const INVOICE_NUMBER_BASELINE = 11379;
+
 
 
 export default function ManageScreen() {
-  const { addOrder, addClient, clients, userReady, loading } = useData();
+  const { addOrder, addClient, clients, orders, userReady, loading } = useData();
   const [activeTab, setActiveTab] = useState<'order' | 'client'>('order');
 
   const [orderForm, setOrderForm] = useState({
     clientId: '',
     clientName: '',
+    invoiceNumber: '',
     jobTitle: '',
     description: '',
     internalCost: '',
@@ -50,10 +53,27 @@ export default function ManageScreen() {
 
   const [submitting, setSubmitting] = useState(false);
 
-  const resetOrderForm = () => {
+  const getNextInvoiceNumber = () => {
+    const highestInvoiceNumber = orders.reduce((highest, order) => {
+      const invoiceNumber = Number(order.invoiceNumber);
+      return Number.isFinite(invoiceNumber) ? Math.max(highest, invoiceNumber) : highest;
+    }, INVOICE_NUMBER_BASELINE);
+
+    return highestInvoiceNumber + 1;
+  };
+
+  useEffect(() => {
+    setOrderForm(prev => {
+      if (prev.invoiceNumber) return prev;
+      return { ...prev, invoiceNumber: getNextInvoiceNumber().toString() };
+    });
+  }, [orders]);
+
+  const resetOrderForm = (nextInvoiceNumber = getNextInvoiceNumber().toString()) => {
     setOrderForm({
       clientId: '',
       clientName: '',
+      invoiceNumber: nextInvoiceNumber,
       jobTitle: '',
       description: '',
       internalCost: '',
@@ -89,6 +109,16 @@ export default function ManageScreen() {
         type: 'error',
         text1: 'Invalid Hours',
         text2: 'Please enter a valid estimated hours.',
+      });
+      return;
+    }
+
+    const invoiceNumber = parseInt(orderForm.invoiceNumber, 10);
+    if (!Number.isFinite(invoiceNumber) || invoiceNumber <= 0) {
+      Toast.show({
+        type: 'error',
+        text1: 'Invalid Invoice Number',
+        text2: 'Please enter a valid invoice number.',
       });
       return;
     }
@@ -136,6 +166,7 @@ export default function ManageScreen() {
 
       const newOrder: Omit<Order, 'id' | 'createdAt' | 'updatedAt'> = {
         orderNumber: generateOrderNumber(),
+        invoiceNumber,
         clientId,
         clientName: orderForm.clientName,
         dateReceived: new Date(),
@@ -153,7 +184,7 @@ export default function ManageScreen() {
       };
 
       await addOrder(newOrder);
-      resetOrderForm();
+      resetOrderForm((invoiceNumber + 1).toString());
       Toast.show({
         type: 'success',
         text1: 'Order added successfully',
@@ -303,6 +334,19 @@ export default function ManageScreen() {
                   ))}
               </View>
             )}
+
+            <Input
+              label="Invoice Number"
+              value={orderForm.invoiceNumber}
+              onChangeText={(text) => {
+                const numericValue = text.replace(/[^0-9]/g, '');
+                setOrderForm(prev => ({ ...prev, invoiceNumber: numericValue }));
+              }}
+              placeholder="11380"
+              placeholderTextColor="#A9A9A9"
+              keyboardType="numeric"
+              required
+            />
 
             <Input
                 label="Job Title"

@@ -20,6 +20,7 @@ export interface Client {
 export interface Order {
   id: string;
   orderNumber: string;
+  invoiceNumber?: number;
   clientId: string;
   clientName: string;
   jobTitle: string;

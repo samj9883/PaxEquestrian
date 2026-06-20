@@ -62,6 +62,8 @@ interface Props {
   setDeadline: (value: string) => void;
   estimatedHours: string;
   setEstimatedHours: (value: string) => void;
+  invoiceNumber: string;
+  setInvoiceNumber: (value: string) => void;
   internalCost: string;
   setInternalCost: (value: string) => void;
   clientPrice: string;
@@ -94,6 +96,8 @@ export const OrderDetailsModalBase: React.FC<Props> = ({
   setDeadline,
   estimatedHours,
   setEstimatedHours,
+  invoiceNumber,
+  setInvoiceNumber,
   internalCost,
   setInternalCost,
   clientPrice,
@@ -200,6 +204,13 @@ export const OrderDetailsModalBase: React.FC<Props> = ({
           )}
         </View>
   
+        <Input
+          label="Invoice Number"
+          value={invoiceNumber}
+          onChangeText={(value) => setInvoiceNumber(value.replace(/[^0-9]/g, ''))}
+          keyboardType="numeric"
+        />
+
         <Input
           label="Estimated Hours"
           value={estimatedHours}
